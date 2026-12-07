@@ -1,0 +1,12 @@
+
+### Create customer
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Rahul Sharma",
+  "email": "rahul@example.com"
+}
+
+### Retrieve customer
+GET http://localhost:8080/api/customers/{{customerId}}
