@@ -18,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -61,5 +62,55 @@ class CustomerServiceTest {
         when(customerRepository.findById(id)).thenReturn(Optional.empty());
 
         assertThrows(CustomerNotFoundException.class, () -> customerService.getCustomerById(id));
+    }
+
+    @Test
+    void createCustomerRejectsNullRequest() {
+        assertThrows(NullPointerException.class,
+                () -> customerService.createCustomer(null));
+
+        verify(customerRepository, never()).save(any(Customer.class));
+    }
+
+    @Test
+    void createCustomerRejectsNullNameWhenCalledDirectly() {
+        CreateCustomerRequest request =
+                new CreateCustomerRequest(null, "alex@example.com");
+
+        assertThrows(NullPointerException.class,
+                () -> customerService.createCustomer(request));
+
+        verify(customerRepository, never()).save(any(Customer.class));
+    }
+
+    @Test
+    void createCustomerRejectsNullEmailWhenCalledDirectly() {
+        CreateCustomerRequest request =
+                new CreateCustomerRequest("Alex Morgan", null);
+
+        assertThrows(NullPointerException.class,
+                () -> customerService.createCustomer(request));
+
+        verify(customerRepository, never()).save(any(Customer.class));
+    }
+
+    @Test
+    void getCustomerByIdRejectsNullId() {
+        when(customerRepository.findById(null)).thenReturn(Optional.empty());
+
+        assertThrows(CustomerNotFoundException.class,
+                () -> customerService.getCustomerById(null));
+    }
+
+    @Test
+    void createCustomerPropagatesRepositoryFailure() {
+        RuntimeException repositoryFailure = new RuntimeException("Persistence unavailable");
+        when(customerRepository.save(any(Customer.class))).thenThrow(repositoryFailure);
+
+        RuntimeException thrown = assertThrows(RuntimeException.class,
+                () -> customerService.createCustomer(
+                        new CreateCustomerRequest("Alex Morgan", "alex@example.com")));
+
+        assertEquals(repositoryFailure, thrown);
     }
 }

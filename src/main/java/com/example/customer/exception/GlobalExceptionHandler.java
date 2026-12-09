@@ -1,5 +1,6 @@
 package com.example.customer.exception;
 
+import com.example.account.exception.AccountNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -19,6 +20,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(CustomerNotFoundException.class)
     public ResponseEntity<ApiError> handleCustomerNotFound(CustomerNotFoundException exception) {
         return errorResponse(HttpStatus.NOT_FOUND, "Customer not found", Map.of());
+    }
+
+    @ExceptionHandler(AccountNotFoundException.class)
+    public ResponseEntity<ApiError> handleAccountNotFound(AccountNotFoundException exception) {
+        return errorResponse(HttpStatus.NOT_FOUND, "Account not found", Map.of());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

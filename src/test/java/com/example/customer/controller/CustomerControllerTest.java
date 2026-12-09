@@ -102,4 +102,33 @@ class CustomerControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Malformed or unreadable request body"));
     }
+
+    @Test
+    void createCustomerReturnsBadRequestWhenRequiredFieldsAreMissing() throws Exception {
+        mockMvc.perform(post("/api/customers")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Request validation failed"))
+                .andExpect(jsonPath("$.fieldErrors.name").value("Name must not be blank"))
+                .andExpect(jsonPath("$.fieldErrors.email").value("Email must not be blank"));
+    }
+
+    @Test
+    void createCustomerReturnsBadRequestForNullFields() throws Exception {
+        mockMvc.perform(post("/api/customers")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":null,"email":null}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.name").value("Name must not be blank"))
+                .andExpect(jsonPath("$.fieldErrors.email").value("Email must not be blank"));
+    }
+
+    @Test
+    void getCustomerReturnsBadRequestForMissingUuidSegment() throws Exception {
+        mockMvc.perform(get("/api/customers/"))
+                .andExpect(status().isNotFound());
+    }
 }
